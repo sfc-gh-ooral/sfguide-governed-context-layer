@@ -26,13 +26,7 @@ Each team ships an agent fast. Under the hood, each agent is often one LLM call 
 
 ### Story on this synthetic data set
 
-1. **Disagreement.** Asked "How many active accounts do we have?", the account opening agent says 120,402 (funded) and the maintenance agent says 98,115 (logged in within 90 days). The governed agents both answer 120,402 from the same metric.
-2. **A conflict is surfaced.** The inventory flags *active account* and *address change* as conflicts, and *net new accounts (30 days)* as defined in BI but missing from the semantic view.
-3. **The owner approves a definition.** In the resolver, the owner picks one definition and the semantic view is rebuilt.
-4. **Both agents agree.** The old address page leaves the search index, and the BI metric joins the view.
-5. **The monitor shows agreement climbing.** In our live runs, after the three approvals the governed pair agreed on 6 of 6 questions and the ungoverned pair on 2–3 of 6 (the November 20, 2026 run: 100% vs. 33%). Before approval, the governed pair already agreed on active accounts (the view uses the WIKI-03 definition provisionally while the term is tagged conflict) but could not answer net new accounts.
-
-See [data/README.md](data/README.md) for how the stories are planted.
+Two agents give different counts of active accounts (120,402 vs. 98,115); the owner approves definitions in the resolver, and the governed agents converge. See [data/README.md](data/README.md) for the stories and how they are planted.
 
 ## Prerequisites
 
@@ -133,6 +127,17 @@ To replay the story in live mode, run `sql/setup.sql` again. It replaces the exa
 - "Generate semantic views for my account and service domains from query history, then list the overlaps between them."
 - "Build an eval question bank for my agents and run it against every agent nightly. Show the cost per run before you resume the task."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
+## How it works
+
+- **One glossary.** `CONTEXT_TERMS` holds each definition, owner, and status; a procedure compiles it into `ACCOUNTS_SV`.
+- **Mined context.** `AI_EXTRACT` pulls candidate definitions from wiki pages, and a BI export is compared with the semantic view.
+- **Shared tools.** The governed agents use the same semantic views and Cortex Search index; approving a definition rebuilds the view and drops the superseded page.
+- **Measured agreement.** A nightly eval asks every agent the same questions and an `AI_COMPLETE` judge records whether each pair agrees.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
+
 ## Project layout
 
 ```text
@@ -145,6 +150,7 @@ lib/snowflake.ts      Connection as GCL_DEMO_ROLE, bind variables
 lib/story.ts          The five story beats shown in the story rail
 scripts/              generate-data.mjs, build-hosted-example.mjs, capture-screenshots.mjs, check-contrast.mjs, run-sql.mjs
 sql/                  setup.sql, cleanup.sql
+BUILD-GUIDE.md        Architecture, KPIs, and how to adapt the pack
 data/                 Wiki pages, BI export, captured sample outputs, data README
 docs/                 GitHub Pages guide, DESIGN.md, fonts, screenshots, catalog cards, and the /try/ static example
 ```
