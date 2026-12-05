@@ -42,7 +42,7 @@ function StoryRail() {
                   style={isDone ? { background: 'var(--accord-soft)', borderColor: 'rgba(200,242,90,.35)', color: 'var(--accord)' }
                     : isNext ? { background: 'var(--surface-2)', borderColor: 'var(--text-2)', color: 'var(--text)' }
                     : { borderColor: 'var(--line)', color: 'var(--muted)' }}>
-                  <span className="w-5 h-5 rounded-full grid place-items-center text-[10.5px]"
+                  <span className="w-5 h-5 rounded-full grid place-items-center text-[11px]"
                     style={isDone ? { background: 'var(--accord)', color: '#0b0e12' } : { background: 'var(--surface-3)', color: 'var(--text-2)' }}>
                     {isDone ? <Check className="w-3 h-3" aria-hidden /> : i + 1}
                   </span>
@@ -88,7 +88,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <LogoMark />
             <span className="leading-tight">
               <span className="block font-semibold tracking-[-0.02em] text-[15px]">Veritome</span>
-              <span className="hidden sm:block text-[10.5px] muted -mt-0.5">Context ledger · Northwind Financial</span>
+              <span className="hidden sm:block text-[11px] muted -mt-0.5">Context ledger · Northwind Financial</span>
             </span>
           </Link>
           <nav className="hidden lg:flex items-center gap-0.5 ml-4 min-w-0" aria-label="Sections">
@@ -102,14 +102,14 @@ export default function Shell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <button className="btn btn-ghost !px-2 !py-1.5 hidden sm:inline-flex" onClick={reset} title="Clear approvals, eval runs and story progress in this browser">
+            <button className="btn btn-ghost !px-2 !py-1.5 hidden sm:inline-flex" onClick={reset} aria-label="Reset story" title="Clear approvals, eval runs and story progress in this browser">
               <RotateCcw className="w-3.5 h-3.5" aria-hidden /><span className="hidden 2xl:inline text-xs">Reset story</span>
             </button>
             <div className="hidden xl:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border" style={{ borderColor: 'var(--line)', background: 'var(--surface)' }} title="Signed-in persona (fictional)">
               <span className="w-7 h-7 rounded-full grid place-items-center text-[11px] font-bold" style={{ background: 'var(--source-soft)', color: 'var(--source)' }}>PN</span>
               <span className="leading-tight">
                 <span className="block text-xs font-semibold">Priya Natarajan</span>
-                <span className="block text-[10.5px] muted">Data product owner</span>
+                <span className="block text-[11px] muted">Data product owner</span>
               </span>
             </div>
             <ModeChip />
