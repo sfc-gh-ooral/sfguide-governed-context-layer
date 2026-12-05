@@ -77,7 +77,7 @@ export default function Ask() {
             <button key={x.id} role="radio" aria-checked={x.id === qid} onClick={() => setQid(x.id)} disabled={busy}
               className="px-3 py-1.5 rounded-lg text-[13px] border text-left transition-colors"
               style={x.id === qid ? { background: 'var(--accord-soft)', borderColor: 'rgba(200,242,90,.5)', color: 'var(--text)' } : { borderColor: 'var(--line)', color: 'var(--text-2)' }}>
-              <span className="mono text-[11px] muted mr-1.5">{x.id}</span>{x.question}
+              <span className={`mono text-[11px] mr-1.5 ${x.id === qid ? 'text-2' : 'muted'}`}>{x.id}</span>{x.question}
             </button>
           ))}
         </div>

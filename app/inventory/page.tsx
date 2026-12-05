@@ -8,6 +8,7 @@ import { Drawer, Empty, ErrorBox, Loading, PageHead, Panel, PoweredBy, Provenanc
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import type { Candidate, Term } from '@/lib/types';
+import { pressable, rowPressable } from '@/lib/utils';
 
 const SRC: Record<Term['source'], string> = { wiki: 'pill-source', bi: 'pill-draft', inferred: 'pill-sample' };
 type Tab = 'glossary' | 'wiki' | 'bi';
@@ -145,12 +146,33 @@ export default function Inventory() {
               ))}
             </div>
             {!inv.data ? <div className="p-4"><Loading rows={6} /></div> : terms.length === 0 ? <Empty icon={<Search className="w-5 h-5" />} title="No terms match">Clear the search or pick another status.</Empty> : (
-              <div className="scroll-x">
+              <>
+              {/* Phones: a list so status and source never hide behind horizontal scroll. */}
+              <ul className="md:hidden border-t" style={{ borderColor: 'var(--line)' }}>
+                {terms.map((t) => (
+                  <li key={t.id} className="border-b" style={{ borderColor: 'var(--line)' }}>
+                    <button onClick={() => setTerm(t)} className="w-full text-left px-4 py-3 hover:bg-[var(--surface-3)]">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-semibold text-[13px] min-w-0">{t.term}</span>
+                        <StatusPill status={t.status} />
+                      </span>
+                      <span className="block muted text-[11.5px] line-clamp-2 mt-0.5">{t.definition}</span>
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-[11.5px]">
+                        <span className="text-2">{t.domain}</span>
+                        <span className={`pill ${SRC[t.source]}`}>{t.source}</span>
+                        <span className="mono text-[11.5px] muted">{t.sourceRef}</span>
+                        {t.svName && <span className="mono text-[11.5px] text-2 break-all">{t.svName}</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="scroll-x hidden md:block">
                 <table className="grid min-w-[760px]">
                   <thead><tr>{th('term', 'Term')}{th('domain', 'Domain')}<th>Semantic view</th><th>Source</th>{th('owner', 'Owner')}{th('status', 'Status')}</tr></thead>
                   <tbody>
                     {terms.map((t) => (
-                      <tr key={t.id} className="clickable" onClick={() => setTerm(t)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setTerm(t)}>
+                      <tr key={t.id} className="clickable" {...rowPressable(() => setTerm(t), `Open ${t.term}`)}>
                         <td><div className="font-semibold text-[13px]">{t.term}</div><div className="muted text-[11.5px] line-clamp-1 max-w-[320px]">{t.definition}</div></td>
                         <td className="text-2">{t.domain}</td>
                         <td className="mono text-[11.5px]">{t.svName ?? <span className="muted">—</span>}</td>
@@ -162,17 +184,36 @@ export default function Inventory() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </>
         )}
 
         {tab === 'wiki' && (!inv.data ? <div className="p-4"><Loading rows={6} /></div> : (
-          <div className="scroll-x">
+          <>
+          <ul className="md:hidden border-t" style={{ borderColor: 'var(--line)' }}>
+            {cands.map((c) => (
+              <li key={c.docId} className="border-b" style={{ borderColor: 'var(--line)' }}>
+                <button onClick={() => setCand(c)} className="w-full text-left px-4 py-3 hover:bg-[var(--surface-3)]">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0"><span className="mono text-[11px] muted mr-2">{c.docId}</span><span className="text-[13px]">{c.title}</span></span>
+                    <StatusPill status={c.pageStatus} />
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 text-[11.5px]">
+                    <span className="mono text-[11.5px]">{c.term}</span>
+                    <span className="text-2 tabular">{c.updated}</span>
+                    <span className="pill pill-source ml-auto"><FileSearch className="w-3 h-3" aria-hidden />Extract</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="scroll-x hidden md:block">
             <table className="grid min-w-[720px]">
               <thead><tr><th>Page</th><th>Candidate term</th><th>Updated</th><th>Page status</th><th /></tr></thead>
               <tbody>
                 {cands.map((c) => (
-                  <tr key={c.docId} className="clickable" onClick={() => setCand(c)}>
+                  <tr key={c.docId} className="clickable" {...rowPressable(() => setCand(c), `Open ${c.docId} · ${c.title}`)}>
                     <td><span className="mono text-[11px] muted mr-2">{c.docId}</span><span className="text-[13px]">{c.title}</span></td>
                     <td className="mono text-[12px]">{c.term}</td>
                     <td className="text-2 tabular">{c.updated}</td>
@@ -183,10 +224,24 @@ export default function Inventory() {
               </tbody>
             </table>
           </div>
+          </>
         ))}
 
         {tab === 'bi' && (!inv.data ? <div className="p-4"><Loading rows={6} /></div> : (
-          <div className="scroll-x">
+          <>
+          <ul className="md:hidden border-t" style={{ borderColor: 'var(--line)' }}>
+            {inv.data.bi.map((m) => (
+              <li key={m.name} className="border-b px-4 py-3" style={{ borderColor: 'var(--line)' }}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="min-w-0"><span className="block mono text-[12.5px] break-all">{m.name}</span><span className="block muted text-[11.5px]">{m.label}</span></span>
+                  {m.inSemanticView ? <span className="pill pill-accord"><span className="dot" aria-hidden />In view</span> : <Link href="/resolver?c=K3" className="pill pill-draft"><span className="dot" aria-hidden />Missing · resolve</Link>}
+                </div>
+                <div className="mono text-[11.5px] text-2 mt-1.5 break-words">{m.expression}</div>
+                <div className="text-2 text-[12px] mt-1">{m.owner.split(' (')[0]}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="scroll-x hidden md:block">
             <table className="grid min-w-[680px]">
               <thead><tr><th>Metric</th><th>BI expression</th><th>Owner</th><th>In ACCOUNTS_SV / SERVICE_SV</th></tr></thead>
               <tbody>
@@ -200,8 +255,9 @@ export default function Inventory() {
                 ))}
               </tbody>
             </table>
-            <p className="text-[11.5px] muted px-4 py-3">File-based import of a BI-model export (JSON). Third-party catalogs can be sources too; this example implements only the file import.</p>
           </div>
+          <p className="text-[11.5px] muted px-4 py-3">File-based import of a BI-model export (JSON). Third-party catalogs can be sources too; this example implements only the file import.</p>
+          </>
         ))}
       </Panel>
 

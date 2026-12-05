@@ -10,6 +10,7 @@ import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import { markBeat } from '@/lib/story';
 import type { EvalRow } from '@/lib/types';
+import { pressable, rowPressable } from '@/lib/utils';
 
 export default function Monitor() {
   const [tick, setTick] = useState(0);
@@ -83,16 +84,31 @@ export default function Monitor() {
         </Panel>
       </div>
 
-      <Panel title="Latest run, per question" sub="Click a row for the judge's notes" right={m.data?.latest.length ? <Provenance p={m.data} /> : null} pad={false}>
+      <Panel title="Latest run, per question" sub="Select a row for the judge's notes" right={m.data?.latest.length ? <Provenance p={m.data} /> : null} pad={false}>
         {m.data && m.data.latest.length === 0 ? (
           <Empty icon={<ListChecks className="w-5 h-5" />} title="No real run yet">The trend so far is seeded history. Run the eval to see each question&apos;s result.</Empty>
         ) : (
-          <div className="scroll-x">
+          <>
+          {/* Phones: a list so both verdicts stay on screen without horizontal scroll. */}
+          <ul className="md:hidden border-t" style={{ borderColor: 'var(--line)' }}>
+            {!m.data ? <li className="p-4"><Skeleton className="h-24" /></li> : rows.map((r) => (
+              <li key={r.q.id} className="border-b" style={{ borderColor: 'var(--line)' }}>
+                <button onClick={() => setRow({ q: r.q.question, g: r.g, u: r.u })} className="w-full text-left px-4 py-3 hover:bg-[var(--surface-3)]">
+                  <span className="block text-[13px]"><span className="mono text-[11.5px] muted mr-2">{r.q.id}</span>{r.q.question}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11.5px] text-2">
+                    {r.u && <span className="flex items-center gap-1.5">Ungoverned <AgreePill agree={r.u.agree} /></span>}
+                    {r.g && <span className="flex items-center gap-1.5">Governed <AgreePill agree={r.g.agree} /></span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="scroll-x hidden md:block">
             <table className="grid min-w-[620px]">
               <thead><tr><th>ID</th><th>Question</th><th>Ungoverned pair</th><th>Governed pair</th></tr></thead>
               <tbody>
                 {!m.data ? <tr><td colSpan={4}><Skeleton className="h-24" /></td></tr> : rows.map((r) => (
-                  <tr key={r.q.id} className="clickable" onClick={() => setRow({ q: r.q.question, g: r.g, u: r.u })}>
+                  <tr key={r.q.id} className="clickable" {...rowPressable(() => setRow({ q: r.q.question, g: r.g, u: r.u }), `Judge notes for ${r.q.id}: ${r.q.question}`)}>
                     <td className="mono text-[11.5px] muted">{r.q.id}</td>
                     <td className="text-[13px]">{r.q.question}</td>
                     <td>{r.u && <AgreePill agree={r.u.agree} />}</td>
@@ -102,6 +118,7 @@ export default function Monitor() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Panel>
 
