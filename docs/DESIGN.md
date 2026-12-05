@@ -122,3 +122,33 @@ paper and red. What this design avoids:
 | Tallyward (05, in progress) | Ink, paper and red, audit-workpaper | No paper texture, no red, no ruled lines |
 
 No other pack uses a lime/coral pair, a top-nav-plus-story-rail layout, or a split-number hero.
+
+## Phone and accessibility
+
+Added in the design pass; these hold for every screen at 390 px and 1440 px.
+
+- **Tables become lists below `md`.** The Inventory tabs (glossary, wiki pages, BI model) and the
+  monitor's per-question table are tables from `md`. On phones each row is a stacked item showing
+  every column that matters (status, source, verdicts), so no number or status hides behind
+  horizontal scroll.
+- **Clickable rows are keyboard-operable.** Table rows that open a drawer use `pressable()`
+  (`lib/utils.ts`): `role="button"`, focusable, Enter and Space activate, with an accessible name.
+  Phone list items are real `<button>`s. Icon-only buttons carry an `aria-label`; `title` is never
+  the only hint.
+- **11 px floor.** No functional text below 11 px, including the story-rail step numbers, header
+  captions and `.mono` text (which renders at 0.92em, so set an explicit size on mono spans in small
+  contexts). SVG text counts at its rendered size: the composer's routing diagram only shows where its
+  container is at least 32rem wide (a container query), otherwise the same routing renders as a list.
+- **Charts.** Category axes show every label (`interval={0}`); two-word labels wrap onto two lines
+  rather than being dropped at 390 px.
+- **Contrast.** `scripts/check-contrast.mjs` covers the tokens. On tinted fills (for example a
+  selected lime chip), use `--text-2` rather than `--muted` for secondary text: `--muted` on
+  `--accord-soft` is 4.2:1.
+- **Drawers** are full-screen below `sm` and close on Escape. No page scrolls sideways at 390 px.
+
+### Checks before a PR
+
+1. Detector rendered at `--viewport 1440x900` and `--viewport 390x844` on all six screens.
+2. Walk the six screens at 390 and 1440, once with the keyboard (open a glossary term, a wiki page
+   and a monitor row with Enter and Space).
+3. `npx tsc --noEmit && npm run lint`, then `npm run build:example && npm run capture`.

@@ -10,6 +10,16 @@ import { data } from '@/lib/client';
 
 const TYPE_SHORT: Record<string, string> = { 'Individual Brokerage': 'Individual', 'Joint Brokerage': 'Joint', 'Traditional IRA': 'Trad. IRA', 'Roth IRA': 'Roth IRA', 'Cash Management': 'Cash Mgmt' };
 
+// Two-word labels wrap onto two lines so all five account types fit at 390 px without Recharts dropping one.
+function TypeTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const words = String(payload?.value ?? '').split(' ');
+  return (
+    <text x={x} y={(y ?? 0) + 4} textAnchor="middle" fill="var(--muted)" fontSize={11}>
+      {words.map((w, i) => <tspan key={i} x={x} dy={i ? 13 : 9}>{w}</tspan>)}
+    </text>
+  );
+}
+
 export default function Overview() {
   const s = useAsync(() => Promise.all([data.overview(), data.inventory(), data.conflicts()]), []);
   const [ov, inv, conflicts] = s.data ?? [];
@@ -133,7 +143,7 @@ export default function Overview() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ov.byType.map((r) => ({ ...r, label: TYPE_SHORT[r.type] ?? r.type }))} margin={{ top: 8, right: 8, left: -6, bottom: 0 }} barGap={3}>
                   <CartesianGrid {...GRID} />
-                  <XAxis dataKey="label" {...AXIS} />
+                  <XAxis dataKey="label" {...AXIS} interval={0} height={40} tick={<TypeTick />} />
                   <YAxis {...AXIS} ticks={[0, 5000, 10000, 15000, 20000, 25000]} tickFormatter={(v) => `${v / 1000}k`} />
                   <Tooltip content={<ChartTip />} cursor={{ fill: 'rgba(255,255,255,.03)' }} />
                   <Bar name="Funded" dataKey="funded" fill="var(--source)" radius={[4, 4, 0, 0]} maxBarSize={28} />

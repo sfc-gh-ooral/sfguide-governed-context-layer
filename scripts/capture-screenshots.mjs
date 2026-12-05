@@ -57,7 +57,8 @@ const SHOTS = [
       await approveAll(page, o);
       await page.goto(`${o}/monitor/`);
       await page.getByRole("button", { name: "Run consistency eval" }).click();
-      await page.locator("tbody tr.clickable").first().waitFor({ timeout: 30000 });
+      // Per-question results are table rows from md and list buttons on phones.
+      await page.locator("tbody tr.clickable, ul.md\\:hidden li button").filter({ visible: true }).first().waitFor({ timeout: 30000 });
     },
   },
   { name: "08-overview-after", path: "/", async act(page, o) { await approveAll(page, o); await page.goto(`${o}/`); } },
