@@ -10,7 +10,7 @@ import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import { markBeat } from '@/lib/story';
 import type { EvalRow } from '@/lib/types';
-import { pressable } from '@/lib/utils';
+import { pressable, rowPressable } from '@/lib/utils';
 
 export default function Monitor() {
   const [tick, setTick] = useState(0);
@@ -108,7 +108,7 @@ export default function Monitor() {
               <thead><tr><th>ID</th><th>Question</th><th>Ungoverned pair</th><th>Governed pair</th></tr></thead>
               <tbody>
                 {!m.data ? <tr><td colSpan={4}><Skeleton className="h-24" /></td></tr> : rows.map((r) => (
-                  <tr key={r.q.id} className="clickable" {...pressable(() => setRow({ q: r.q.question, g: r.g, u: r.u }), `Judge notes for ${r.q.id}: ${r.q.question}`)}>
+                  <tr key={r.q.id} className="clickable" {...rowPressable(() => setRow({ q: r.q.question, g: r.g, u: r.u }), `Judge notes for ${r.q.id}: ${r.q.question}`)}>
                     <td className="mono text-[11.5px] muted">{r.q.id}</td>
                     <td className="text-[13px]">{r.q.question}</td>
                     <td>{r.u && <AgreePill agree={r.u.agree} />}</td>

@@ -8,7 +8,7 @@ import { Drawer, Empty, ErrorBox, Loading, PageHead, Panel, PoweredBy, Provenanc
 import { useAsync } from '@/components/useAsync';
 import { data } from '@/lib/client';
 import type { Candidate, Term } from '@/lib/types';
-import { pressable } from '@/lib/utils';
+import { pressable, rowPressable } from '@/lib/utils';
 
 const SRC: Record<Term['source'], string> = { wiki: 'pill-source', bi: 'pill-draft', inferred: 'pill-sample' };
 type Tab = 'glossary' | 'wiki' | 'bi';
@@ -172,7 +172,7 @@ export default function Inventory() {
                   <thead><tr>{th('term', 'Term')}{th('domain', 'Domain')}<th>Semantic view</th><th>Source</th>{th('owner', 'Owner')}{th('status', 'Status')}</tr></thead>
                   <tbody>
                     {terms.map((t) => (
-                      <tr key={t.id} className="clickable" {...pressable(() => setTerm(t), `Open ${t.term}`)}>
+                      <tr key={t.id} className="clickable" {...rowPressable(() => setTerm(t), `Open ${t.term}`)}>
                         <td><div className="font-semibold text-[13px]">{t.term}</div><div className="muted text-[11.5px] line-clamp-1 max-w-[320px]">{t.definition}</div></td>
                         <td className="text-2">{t.domain}</td>
                         <td className="mono text-[11.5px]">{t.svName ?? <span className="muted">—</span>}</td>
@@ -213,7 +213,7 @@ export default function Inventory() {
               <thead><tr><th>Page</th><th>Candidate term</th><th>Updated</th><th>Page status</th><th /></tr></thead>
               <tbody>
                 {cands.map((c) => (
-                  <tr key={c.docId} className="clickable" {...pressable(() => setCand(c), `Open ${c.docId} · ${c.title}`)}>
+                  <tr key={c.docId} className="clickable" {...rowPressable(() => setCand(c), `Open ${c.docId} · ${c.title}`)}>
                     <td><span className="mono text-[11px] muted mr-2">{c.docId}</span><span className="text-[13px]">{c.title}</span></td>
                     <td className="mono text-[12px]">{c.term}</td>
                     <td className="text-2 tabular">{c.updated}</td>
