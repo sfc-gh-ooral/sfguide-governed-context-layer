@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { resetSample } from '@/lib/mock-data';
 import { preferSample } from '@/lib/mode';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import { BEATS, type Beat, beats, onBeats, resetBeats } from '@/lib/story';
 import { ModeChip } from './ModeChip';
 import { LogoMark } from './ui';
@@ -69,6 +70,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     fetch('/api/mode').then((r) => r.json()).then((j) => setSample(j.mode !== 'live')).catch(() => setSample(true));
   }, []);
   useEffect(() => setOpen(false), [pathname]);
+  useDialogKeys(open, () => setOpen(false));
   const active = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const reset = () => { if (sample) resetSample(); resetBeats(); window.location.reload(); };
 
