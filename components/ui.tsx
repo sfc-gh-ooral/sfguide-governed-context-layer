@@ -3,8 +3,9 @@
 // Shared Veritome building blocks: panels, KPI tiles with count-up, status pills, capability badges,
 // AI provenance labels, skeletons, a drawer, and a streaming markdown reveal.
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Sparkles, X, Zap } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { Provenance } from '@/lib/types';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
@@ -148,19 +149,12 @@ export function Empty({ icon, title, children }: { icon: ReactNode; title: strin
 }
 
 export function Drawer({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k);
-    ref.current?.focus();
-    return () => window.removeEventListener('keydown', k);
-  }, [open, onClose]);
+  useDialogKeys(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden />
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Details'}
+      <div tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Details'}
         className="absolute right-0 top-0 h-full w-full sm:w-[520px] overflow-y-auto border-l outline-none drawer-in"
         style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 border-b" style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
